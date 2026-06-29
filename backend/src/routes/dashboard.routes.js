@@ -3,8 +3,11 @@ const router= express.Router();
 
 const protect= require('../middleware/auth.middleware');
 
-const { getDashboard }= require('../controllers/dashboard.controller');
+const { getDashboard , getCategorySummary , getMonthlySummary}= require('../controllers/dashboard.controller');
 
 router.get('/', protect, getDashboard);
+router.get('/category-summary',protect,getCategorySummary);
+router.get('/monthly-summary',protect, getMonthlySummary);
+
 
 module.exports= router;

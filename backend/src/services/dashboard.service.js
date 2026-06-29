@@ -1,3 +1,6 @@
+const { getCategorySummary } = require('../controllers/dashboard.controller');
+
+const mongoose= require('mongoose');
 const Expense= require('../models/expense');
 const getDashBoardData= async(user)=>{
     const expenses= await Expense.find({
@@ -28,7 +31,74 @@ const getDashBoardData= async(user)=>{
     };
 };
 
+const getCategorySummaryData= async(user)=>{
+    const summary= await Expense.aggregate([
+        {
+            $match : {
+                user: new mongoose.Types.ObjectId(user._id),
+
+            },
+
+        },
+        {
+            $group : {
+                _id: "$category",
+                totalAmount: {
+                    $sum: "$amount",
+                },
+            },
+        },
+        {
+            $project:{
+                _id: 0,
+                category: "$_id",
+                totalAmount: 1,
+            },
+        },
+    ]);
+    return {
+        message: "Category Summary API Working",
+        summary,
+    };
+};
+const getMonthlySummaryData= async(user)=>{
+    const summary= await Expense.aggregate([
+        {
+            $match:{
+                user: new mongoose.Types.ObjectId(user._id),
+            },
+        },
+        {
+            $group: {
+                _id:{
+                    month:{
+                        $month: "$date",
+                    },
+                },
+                totalAmount:{
+                    $sum:"$amount",
+                },
+            },
+        },
+        {
+            $project:{
+                _id:0,
+                month:"$_id.month",
+                totalAmount:1,
+            },
+        },
+        {
+            $sort:{
+                month:1,
+            },
+        },
+    ]);
+    return summary;
+}
+
 
 module.exports= {
     getDashBoardData,
+    getCategorySummaryData,
+    getMonthlySummaryData,
 };
