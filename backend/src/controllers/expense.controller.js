@@ -12,7 +12,7 @@ const addExpense= async(req,res)=>{
 };
 const getExpense= async(req,res)=>{
     try{
-        const expenses= await getUserExpenses(req.user);
+        const expenses= await getUserExpenses(req.user, req.query);
         res.status(200).json(expenses);
     }
     catch(err){

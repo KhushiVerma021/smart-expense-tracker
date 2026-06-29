@@ -1,2 +1,20 @@
-node_modules/
+# Frontend dependencies (if frontend has its own node_modules)
+frontend/node_modules/
+frontend/dist/
+
+# Backend dependencies
+backend/node_modules/
+
+# Backend environment file
+backend/.env
+
+# VS Code
+.vscode/
+
+# Environment files
 .env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*

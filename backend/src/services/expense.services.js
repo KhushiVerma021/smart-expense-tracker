@@ -11,11 +11,48 @@ const createExpense= async(expenseData, user)=>{
         expense,
     };
 }
-const getUserExpenses= async(user)=>{
-    const expenses=await Expense.find({
+const getUserExpenses= async(user,query)=>{
+    const filter= {
         user: user._id,
-    });
+    };
+    // Search by Description
+    if(query.search){
+        filter.description= {
+            $regex: query.search,
+            $options:"i",
+        };
+    }
+    //Filter by category
+    if(query.category){
+        filter.category= query.category;
+    }
+
+    //date filter
+    if(query.from || query.to){
+        filter.date={};
+        if(query.from){
+            filter.date.$gte= new Date(query.from);
+        }
+        if(query.to){
+            filter.date.$lte= new Date(query.to);
+        }
+    }
+    //sorting
+    let sortOption={};
+    if(query.sort==="amount"){
+        sortOption.amount=1;
+    }
+    else if(query.sort==="date"){
+        sortOption.date=-1;
+    }
+
+    const page= Number(query.page) || 1;
+    const limit= Number(query.limit) || 10;
+    const skip= (page-1) * limit;
+    const expenses=await Expense.find(filter).sort(sortOption).skip(skip).limit(limit);
     return{
+        page,
+        limit,
         count: expenses.length,
         expenses,
     }
